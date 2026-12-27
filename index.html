@@ -893,7 +893,7 @@ function measure() {
 function activate(index) {
   current = index;
   const id = sectionIds[index];
-  const navId = id === 'other' ? 'projects' : id === 'closing' ? 'contact' : id;
+  const navId = id === 'other' ? 'projects' : id === 'contact' ? 'about' : id;
   for (const link of navMenu.querySelectorAll('a')) {
     if (link.hash.slice(1) === navId) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -2357,6 +2357,18 @@ function setupAboutBar(){
  displayAbout();
 }
 
+let resumePDFURL;
+function getResumeURL(value) {
+  if (resumePDFURL) {
+    URL.revokeObjectURL(resumePDFURL);
+    resumePDFURL = null;
+  }
+  if (!/^data:application\/pdf;base64,/i.test(value)) return safeURL(value);
+  const bytes = Uint8Array.from(atob(value.split(',')[1]), c => c.charCodeAt(0));
+  resumePDFURL = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  return resumePDFURL;
+}
+
 function renderProfile() {
   get('contact').querySelector('.about-actions')?.remove();
   // The navigation already identifies the site as a portfolio.
@@ -2383,8 +2395,8 @@ function renderProfile() {
   get('profile-labels').replaceChildren(...labels.filter(Boolean).slice(0, 2).map(text => el('span', { text })));
   const items = [['Interests', portfolio.interests], ['Career Direction', portfolio.career]]
     .filter(([, value]) => value);
-  const resume = /^data:application\/pdf;base64,/i.test(portfolio.resume) ? portfolio.resume : safeURL(portfolio.resume);
-  const resumeLink = () => buttonLink('Download Resume', resume, { download: 'Resume.pdf' });
+  const resume = getResumeURL(portfolio.resume);
+  const resumeLink = () => buttonLink('View Resume ↗', resume, { target: '_blank', rel: 'noopener noreferrer' });
   const channels = portfolio.contact.filter(entry => safeURL(entry.url, true));
   const primary = resume ? resumeLink() : null;
   get('about-content').replaceChildren(...[
@@ -4667,7 +4679,7 @@ dialog.dm-dialog.game-sort{margin:auto;width:min(850px,95vw);max-height:92dvh;pa
     <a class="brand" href="#home" aria-label="Portfolio, home">PORTFOLIO</a>
     <nav class="topnav" id="site-nav" aria-label="Main navigation">
       <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a>
-      <a href="#projects">Projects</a><a hidden="" href="#experience">Experiences</a><a href="#contact">Contact</a>
+      <a href="#projects">Projects</a><a hidden="" href="#experience">Experiences</a><a href="#closing">Contact</a>
     </nav>
     <div class="top-controls">
       <button id="sound" type="button" class="sound-control" aria-pressed="false" aria-label="Ambient sound"><span aria-hidden="true" class="sound-icon"></span><span id="sound-state">Sound off</span></button>
